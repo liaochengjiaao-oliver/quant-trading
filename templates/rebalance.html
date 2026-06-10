@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}调仓建议 - 量化交易{% endblock %}
+{% block content %}
+<h4 class="mb-4">调仓建议</h4>
+
+{% if data is none %}
+<div class="alert alert-warning">
+    请先<a href="/signal">生成选股信号</a>，然后再查看调仓建议。
+</div>
+{% else %}
+<div class="row g-3">
+    <div class="col-md-4">
+        <div class="card border-danger">
+            <div class="card-header bg-danger text-white">
+                <i class="bi bi-arrow-down-circle"></i> 卖出 ({{ data.to_sell|length }})
+            </div>
+            <div class="card-body">
+                {% if data.to_sell %}
+                <table class="table table-sm">
+                    <thead><tr><th>代码</th><th>股数</th><th>成本</th></tr></thead>
+                    <tbody>
+                    {% for item in data.to_sell %}
+                    <tr>
+                        <td><code>{{ item.code }}</code></td>
+                        <td>{{ item.shares }}</td>
+                        <td>¥{{ "%.2f"|format(item.cost) }}</td>
+                    </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p class="text-muted">无需卖出</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card border-success">
+            <div class="card-header bg-success text-white">
+                <i class="bi bi-arrow-up-circle"></i> 买入 ({{ data.to_buy|length }})
+            </div>
+            <div class="card-body">
+                {% if data.to_buy %}
+                <table class="table table-sm">
+                    <thead><tr><th>代码</th><th>名称</th><th>股数</th><th>价格</th></tr></thead>
+                    <tbody>
+                    {% for item in data.to_buy %}
+                    <tr>
+                        <td><code>{{ item.code }}</code></td>
+                        <td>{{ item.name }}</td>
+                        <td>{{ item.shares }}</td>
+                        <td>¥{{ "%.2f"|format(item.price) }}</td>
+                    </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p class="text-muted">无需买入</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card border-secondary">
+            <div class="card-header bg-secondary text-white">
+                <i class="bi bi-pause-circle"></i> 持有 ({{ data.to_hold|length }})
+            </div>
+            <div class="card-body">
+                {% if data.to_hold %}
+                <ul class="list-unstyled">
+                {% for code in data.to_hold %}
+                    <li><code>{{ code }}</code></li>
+                {% endfor %}
+                </ul>
+                {% else %}
+                <p class="text-muted">无继续持有</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if not data.to_sell and not data.to_buy %}
+<div class="alert alert-success mt-3">
+    <i class="bi bi-check-circle"></i> 无需调仓，持仓与信号一致。
+</div>
+{% else %}
+<div class="text-center mt-4">
+    <form method="POST" action="/rebalance/execute">
+        <button type="submit" class="btn btn-lg btn-primary"
+            onclick="return confirm('将按建议自动执行所有卖出和买入（模拟），确定？')">
+            <i class="bi bi-play-fill"></i> 一键模拟执行
+        </button>
+    </form>
+</div>
+{% endif %}
+{% endif %}
+{% endblock %}

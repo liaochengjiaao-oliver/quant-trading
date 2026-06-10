@@ -1,0 +1,237 @@
+{% extends "base.html" %}
+{% block title %}使用指南 - 量化交易{% endblock %}
+{% block content %}
+<div class="row">
+    <div class="col-lg-9">
+        <h4 class="mb-4"><i class="bi bi-book"></i> 使用指南</h4>
+
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <i class="bi bi-info-circle"></i> 系统简介
+            </div>
+            <div class="card-body">
+                <p>本系统是一套 <strong>A股小市值多因子轮动策略</strong> 量化工具，核心逻辑：</p>
+                <ul>
+                    <li>从 15-60 亿市值的小盘股中，用 <strong>反转(50%) + 低换手(30%) + 小市值(20%)</strong> 三因子打分</li>
+                    <li>每周一选出得分最高的 30 只股票，等权持有</li>
+                    <li>大盘 MA20 < MA60 时判定为熊市，自动降低仓位至 60%</li>
+                </ul>
+                <div class="alert alert-warning mb-0">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    <strong>风险提示：</strong>回测收益不代表未来表现。本系统仅供辅助决策，不构成投资建议。建议最低 10 万元资金使用。
+                </div>
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-header bg-success text-white">
+                <i class="bi bi-calendar-week"></i> 每周操作流程（周一开盘前）
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered align-middle">
+                        <thead class="table-light">
+                            <tr><th style="width:50px">步骤</th><th>操作</th><th>页面</th><th>说明</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span class="badge bg-primary rounded-pill">1</span></td>
+                                <td>查看大盘状态</td>
+                                <td><a href="/risk">风险监控</a></td>
+                                <td>确认是否熊市，了解建议仓位比例</td>
+                            </tr>
+                            <tr>
+                                <td><span class="badge bg-primary rounded-pill">2</span></td>
+                                <td>生成选股信号</td>
+                                <td><a href="/signal">选股信号</a></td>
+                                <td>点击「生成信号」，等待 1-2 分钟出结果（30 只推荐股）</td>
+                            </tr>
+                            <tr>
+                                <td><span class="badge bg-primary rounded-pill">3</span></td>
+                                <td>查看调仓建议</td>
+                                <td><a href="/rebalance">调仓建议</a></td>
+                                <td>对比当前持仓与新信号，告诉你该卖哪些、买哪些</td>
+                            </tr>
+                            <tr>
+                                <td><span class="badge bg-primary rounded-pill">4</span></td>
+                                <td>执行交易</td>
+                                <td>你的券商 APP</td>
+                                <td>按调仓建议在券商下单，<strong>先卖后买</strong></td>
+                            </tr>
+                            <tr>
+                                <td><span class="badge bg-primary rounded-pill">5</span></td>
+                                <td>记录成交</td>
+                                <td><a href="/portfolio">持仓管理</a></td>
+                                <td>将实际成交的买卖记录到系统中，保持同步</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-header bg-dark text-white">
+                <i class="bi bi-layout-text-sidebar"></i> 各页面功能说明
+            </div>
+            <div class="card-body">
+                <div class="accordion" id="pageGuide">
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#g1">
+                                <i class="bi bi-speedometer2 me-2"></i> 仪表盘
+                            </button>
+                        </h2>
+                        <div id="g1" class="accordion-collapse collapse show" data-bs-parent="#pageGuide">
+                            <div class="accordion-body">
+                                总览页面，显示总资产（实时价格）、总盈亏（金额+百分比）、每只持仓的实时盈亏明细（按盈亏排序）、大盘状态。每次刷新页面自动获取最新价格。
+                            </div>
+                        </div>
+                    </div>
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#g2">
+                                <i class="bi bi-lightning me-2"></i> 选股信号
+                            </button>
+                        </h2>
+                        <div id="g2" class="accordion-collapse collapse" data-bs-parent="#pageGuide">
+                            <div class="accordion-body">
+                                <p>点击「生成信号」后，系统会：</p>
+                                <ol>
+                                    <li>从全市场筛选 15-60 亿市值的小盘股</li>
+                                    <li>排除 ST、北交所、流动性不足的股票</li>
+                                    <li>自动更新过期的行情缓存</li>
+                                    <li>获取实时收盘价，计算三因子得分，选出前 30 名</li>
+                                </ol>
+                                <p>表格显示每只股票的因子明细：反转分(50%)、低换手分(30%)、小市值分(20%)，绿色标签表示该因子得分高。</p>
+                                <p class="mb-0 text-muted">耗时约 1-3 分钟，生成后表格自动显示。</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#g3">
+                                <i class="bi bi-arrow-repeat me-2"></i> 调仓建议
+                            </button>
+                        </h2>
+                        <div id="g3" class="accordion-collapse collapse" data-bs-parent="#pageGuide">
+                            <div class="accordion-body">
+                                对比你的<strong>当前持仓</strong>与<strong>最新信号</strong>，分三栏显示：
+                                <ul>
+                                    <li><span class="text-danger">卖出</span> — 持有但不在新信号中的股票</li>
+                                    <li><span class="text-success">买入</span> — 信号中有但你未持有的股票（附建议股数和价格）</li>
+                                    <li><span class="text-secondary">持有</span> — 两边都有，无需操作</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#g4">
+                                <i class="bi bi-wallet2 me-2"></i> 持仓管理
+                            </button>
+                        </h2>
+                        <div id="g4" class="accordion-collapse collapse" data-bs-parent="#pageGuide">
+                            <div class="accordion-body">
+                                <p>管理你的模拟/实际持仓：</p>
+                                <ul>
+                                    <li><strong>买入：</strong>输入代码、股数、成交价</li>
+                                    <li><strong>卖出：</strong>输入代码、股数、成交价（卖出金额会回到现金）</li>
+                                    <li><strong>初始化：</strong>清空所有持仓，重设初始资金</li>
+                                </ul>
+                                <p class="mb-0 text-muted">股票代码格式：6位数字，如 300001、600519</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#g5">
+                                <i class="bi bi-shield-exclamation me-2"></i> 风险监控
+                            </button>
+                        </h2>
+                        <div id="g5" class="accordion-collapse collapse" data-bs-parent="#pageGuide">
+                            <div class="accordion-body">
+                                <ul>
+                                    <li><strong>大盘状态：</strong>MA20 vs MA60 判定牛/熊，熊市建议仓位 60%</li>
+                                    <li><strong>个股预警：</strong>单只亏损超 10% 高亮提示</li>
+                                    <li><strong>仓位监控：</strong>实际仓位 vs 建议仓位对比</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#g6">
+                                <i class="bi bi-clock-history me-2"></i> 回测
+                            </button>
+                        </h2>
+                        <div id="g6" class="accordion-collapse collapse" data-bs-parent="#pageGuide">
+                            <div class="accordion-body">
+                                用历史数据（2020-2025）模拟策略表现。点击「运行回测」后等待 3-5 分钟，完成后显示净值曲线和回撤图。用于验证策略有效性，不涉及真实交易。
+                            </div>
+                        </div>
+                    </div>
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#g7">
+                                <i class="bi bi-journal-text me-2"></i> 调仓历史
+                            </button>
+                        </h2>
+                        <div id="g7" class="accordion-collapse collapse" data-bs-parent="#pageGuide">
+                            <div class="accordion-body">
+                                <ul>
+                                    <li><strong>收益曲线：</strong>每次调仓后的账户净值变化（Chart.js 图表）</li>
+                                    <li><strong>收益统计：</strong>初始资金、当前资产、总盈亏、调仓次数</li>
+                                    <li><strong>调仓明细：</strong>每次执行的时间、卖出/买入股票列表、当时总资产</li>
+                                </ul>
+                                <p class="mb-0 text-muted">每次「一键模拟执行」后自动记录，无需手动操作。</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-header bg-warning">
+                <i class="bi bi-lightbulb"></i> 常见问题
+            </div>
+            <div class="card-body">
+                <dl>
+                    <dt>Q: 最低需要多少资金？</dt>
+                    <dd>建议 10 万元以上。策略持有 30 只股票，每只至少需要买 1 手（100股 × 单价）。</dd>
+
+                    <dt>Q: 需要每天操作吗？</dt>
+                    <dd>不需要。策略是<strong>周频轮动</strong>，只需每周一开盘前操作一次。</dd>
+
+                    <dt>Q: 信号生成失败怎么办？</dt>
+                    <dd>通常是网络问题（需要从东方财富获取数据）。稍等几分钟重试即可。</dd>
+
+                    <dt>Q: 系统会自动交易吗？</dt>
+                    <dd>不会。系统只提供信号和建议，实际下单需要你在券商 APP 手动操作。</dd>
+
+                    <dt>Q: 熊市还能用吗？</dt>
+                    <dd>可以。系统会自动检测大盘状态，熊市时建议降低仓位到 60%，剩余资金留现金。</dd>
+                </dl>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="col-lg-3">
+        <div class="card sticky-top" style="top: 1rem;">
+            <div class="card-header">快速开始</div>
+            <div class="card-body">
+                <ol class="mb-0">
+                    <li class="mb-2"><a href="/portfolio">确认初始资金</a></li>
+                    <li class="mb-2"><a href="/signal">生成选股信号</a></li>
+                    <li class="mb-2"><a href="/rebalance">查看调仓建议</a></li>
+                    <li class="mb-2">在券商下单执行</li>
+                    <li class="mb-2"><a href="/portfolio">记录成交</a></li>
+                    <li><a href="/risk">检查风险状态</a></li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

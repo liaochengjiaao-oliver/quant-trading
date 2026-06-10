@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}回测 - 量化交易{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4>回测结果</h4>
+    <button id="btn-backtest" class="btn btn-primary" onclick="runBacktest()">
+        <i class="bi bi-play-circle"></i> 运行回测
+    </button>
+</div>
+
+<div id="loading" class="alert alert-info d-none">
+    <div class="spinner-border spinner-border-sm me-2"></div>
+    正在运行回测，请稍候（约3-5分钟）...
+</div>
+
+{% if has_image %}
+<div class="card">
+    <div class="card-body text-center">
+        <img src="/backtest/image" class="img-fluid" alt="回测结果" style="max-height: 600px;">
+    </div>
+</div>
+{% else %}
+<div class="alert alert-warning">
+    尚未运行过回测，点击上方按钮开始。
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+function runBacktest() {
+    const btn = document.getElementById('btn-backtest');
+    const loading = document.getElementById('loading');
+    btn.disabled = true;
+    loading.classList.remove('d-none');
+
+    fetch('/backtest/run', {method: 'POST'})
+        .then(r => r.json())
+        .then(() => pollBacktest());
+}
+
+function pollBacktest() {
+    setTimeout(() => {
+        fetch('/backtest/status')
+            .then(r => r.json())
+            .then(data => {
+                if (data.status === 'running') {
+                    pollBacktest();
+                } else {
+                    location.reload();
+                }
+            });
+    }, 5000);
+}
+</script>
+{% endblock %}

@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}仪表盘 - 量化交易{% endblock %}
+{% block content %}
+<h4 class="mb-4">仪表盘</h4>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card text-bg-primary">
+            <div class="card-body">
+                <h6 class="card-title">总资产（实时）</h6>
+                <h3>¥{{ "{:,.0f}".format(total_value) }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-bg-{{ 'success' if total_pnl >= 0 else 'danger' }}">
+            <div class="card-body">
+                <h6 class="card-title">总盈亏</h6>
+                <h3>{{ "{:+,.0f}".format(total_pnl) }}</h3>
+                <small>{{ "{:+.2f}".format(total_pnl_pct * 100) }}%</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-bg-info">
+            <div class="card-body">
+                <h6 class="card-title">现金</h6>
+                <h3>¥{{ "{:,.0f}".format(cash) }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-bg-{{ 'danger' if market.get('state') == '熊市' else 'success' }}">
+            <div class="card-body">
+                <h6 class="card-title">大盘状态</h6>
+                <h3>{{ market.get('state', '未知') }}</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body text-center">
+                <h6 class="text-muted">初始资金</h6>
+                <h5>¥{{ "{:,.0f}".format(initial_cash) }}</h5>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body text-center">
+                <h6 class="text-muted">股票市值</h6>
+                <h5>¥{{ "{:,.0f}".format(market_value) }}</h5>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body text-center">
+                <h6 class="text-muted">持股 / 目标</h6>
+                <h5>{{ position_count }} / {{ hold_count }}</h5>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if holdings_pnl %}
+<div class="card mb-4">
+    <div class="card-header">持仓盈亏明细（按盈亏排序）</div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-sm table-striped mb-0">
+                <thead>
+                    <tr><th>代码</th><th>现价</th><th>成本</th><th>数量</th><th>市值</th><th>盈亏</th></tr>
+                </thead>
+                <tbody>
+                    {% for h in holdings_pnl %}
+                    <tr>
+                        <td><code>{{ h.code }}</code></td>
+                        <td>¥{{ "%.2f"|format(h.price) }}</td>
+                        <td>¥{{ "%.2f"|format(h.cost) }}</td>
+                        <td>{{ h.shares }}</td>
+                        <td>¥{{ "{:,.0f}".format(h.value) }}</td>
+                        <td class="text-{{ 'success' if h.pnl_pct >= 0 else 'danger' }}">
+                            <strong>{{ "{:+.2f}".format(h.pnl_pct * 100) }}%</strong>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <h6>持仓概况</h6>
+                <p>最新信号: <strong>{{ signal_time }}</strong></p>
+                {% if market.get('ma_distance_pct') is not none %}
+                <p>均线偏离: <strong>{{ "{:+.2f}".format(market.ma_distance_pct) }}%</strong></p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <h6>快捷操作</h6>
+                <div class="d-grid gap-2">
+                    <a href="/signal" class="btn btn-outline-primary">生成选股信号</a>
+                    <a href="/rebalance" class="btn btn-outline-warning">查看调仓建议</a>
+                    <a href="/risk" class="btn btn-outline-danger">风险检查</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

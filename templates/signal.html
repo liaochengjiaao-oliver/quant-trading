@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}选股信号 - 量化交易{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4>选股信号</h4>
+    <button id="btn-generate" class="btn btn-primary" onclick="generateSignal()">
+        <i class="bi bi-lightning"></i> 生成新信号
+    </button>
+</div>
+
+<div id="loading" class="alert alert-info d-none">
+    <div class="spinner-border spinner-border-sm me-2"></div>
+    正在生成信号，请稍候（约2-3分钟）...
+</div>
+
+{% if signal_data %}
+<div class="row mb-3">
+    <div class="col-md-4">
+        <span class="badge bg-secondary">生成时间: {{ signal_data.generated_at }}</span>
+    </div>
+    <div class="col-md-4">
+        <span class="badge bg-{{ 'danger' if '熊' in signal_data.market_state else 'success' }}">
+            大盘: {{ signal_data.market_state }}
+        </span>
+    </div>
+    <div class="col-md-4">
+        <span class="badge bg-info">建议仓位: {{ (signal_data.position_ratio * 100)|int }}%</span>
+    </div>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-striped table-hover">
+        <thead class="table-dark">
+            <tr>
+                <th>#</th>
+                <th>代码</th>
+                <th>名称</th>
+                <th>现价</th>
+                <th>市值(亿)</th>
+                <th>反转<small>(50%)</small></th>
+                <th>低换手<small>(30%)</small></th>
+                <th>小市值<small>(20%)</small></th>
+                <th>总分</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for stock in signal_data.stocks %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td><code>{{ stock.code }}</code></td>
+                <td>{{ stock.name }}</td>
+                <td>¥{{ "%.2f"|format(stock.price) }}</td>
+                <td>{{ "%.1f"|format(stock.market_cap) }}</td>
+                <td><span class="badge bg-{{ 'success' if stock.reversal_score|default(0) > 0.6 else 'secondary' }}">{{ "%.2f"|format(stock.reversal_score|default(0)) }}</span></td>
+                <td><span class="badge bg-{{ 'success' if stock.turnover_score|default(0) > 0.6 else 'secondary' }}">{{ "%.2f"|format(stock.turnover_score|default(0)) }}</span></td>
+                <td><span class="badge bg-{{ 'success' if stock.cap_score|default(0) > 0.6 else 'secondary' }}">{{ "%.2f"|format(stock.cap_score|default(0)) }}</span></td>
+                <td><strong>{{ "%.3f"|format(stock.score) }}</strong></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="alert alert-warning">
+    尚未生成信号，请点击上方按钮生成。
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+function generateSignal() {
+    const btn = document.getElementById('btn-generate');
+    const loading = document.getElementById('loading');
+    btn.disabled = true;
+    loading.classList.remove('d-none');
+
+    fetch('/signal/generate', {method: 'POST'})
+        .then(r => r.json())
+        .then(() => pollStatus());
+}
+
+function pollStatus() {
+    setTimeout(() => {
+        fetch('/signal/status')
+            .then(r => r.json())
+            .then(data => {
+                if (data.status === 'running') {
+                    pollStatus();
+                } else {
+                    location.reload();
+                }
+            });
+    }, 3000);
+}
+</script>
+{% endblock %}

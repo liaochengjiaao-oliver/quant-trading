@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}持仓管理 - 量化交易{% endblock %}
+{% block content %}
+<h4 class="mb-4">持仓管理</h4>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body text-center">
+                <h6>现金</h6>
+                <h4 class="text-primary">¥{{ "{:,.0f}".format(portfolio.cash) }}</h4>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body text-center">
+                <h6>持股数</h6>
+                <h4>{{ portfolio.positions|length }}</h4>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if portfolio.positions %}
+<div class="table-responsive mb-4">
+    <table class="table table-striped">
+        <thead class="table-dark">
+            <tr><th>代码</th><th>股数</th><th>成本价</th></tr>
+        </thead>
+        <tbody>
+            {% for code, info in portfolio.positions.items()|sort %}
+            <tr>
+                <td><code>{{ code }}</code></td>
+                <td>{{ info.shares }}</td>
+                <td>¥{{ "%.2f"|format(info.cost) }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="alert alert-info mb-4">无股票持仓</div>
+{% endif %}
+
+<div class="row g-3">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">买入</div>
+            <div class="card-body">
+                <form method="POST" action="/portfolio/buy">
+                    <div class="mb-2">
+                        <input type="text" name="code" class="form-control" placeholder="股票代码" required>
+                    </div>
+                    <div class="mb-2">
+                        <input type="number" name="shares" class="form-control" placeholder="股数" step="100" required>
+                    </div>
+                    <div class="mb-2">
+                        <input type="number" name="price" class="form-control" placeholder="成交价" step="0.01" required>
+                    </div>
+                    <button type="submit" class="btn btn-success w-100">确认买入</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">卖出</div>
+            <div class="card-body">
+                <form method="POST" action="/portfolio/sell">
+                    <div class="mb-2">
+                        <input type="text" name="code" class="form-control" placeholder="股票代码" required>
+                    </div>
+                    <div class="mb-2">
+                        <input type="number" name="shares" class="form-control" placeholder="股数" step="100" required>
+                    </div>
+                    <div class="mb-2">
+                        <input type="number" name="price" class="form-control" placeholder="成交价" step="0.01" required>
+                    </div>
+                    <button type="submit" class="btn btn-danger w-100">确认卖出</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">初始化</div>
+            <div class="card-body">
+                <form method="POST" action="/portfolio/init">
+                    <div class="mb-2">
+                        <input type="number" name="cash" class="form-control" placeholder="初始资金" value="1000000" step="10000">
+                    </div>
+                    <button type="submit" class="btn btn-warning w-100" onclick="return confirm('将清空所有持仓，确定？')">
+                        重新初始化
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
